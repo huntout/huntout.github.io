@@ -92,9 +92,8 @@ skips once the site grows past one chunk). `public/robots.txt` advertises
 
 [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) builds and
 deploys the site on every push to **`yo`** (plus a manual `workflow_dispatch`).
-It runs on a **GitHub-hosted `ubuntu-latest`** runner — this repo is owned by the
-personal account `huntout`, so the "no GitHub-hosted runners" rule that applies
-to the company account does not apply here.
+It runs on a **GitHub-hosted `ubuntu-latest`** runner (this repo is owned by the
+personal account `huntout`, so GitHub-hosted runners are available).
 
 The job: `pnpm/action-setup` (7.33.7, matching `lockfileVersion: 5.4`) →
 `actions/setup-node` (Node 22, pnpm cache) → `pnpm install --frozen-lockfile` →
@@ -130,10 +129,8 @@ those are owner actions by design.
 
 ## Notes
 
-- `gh` on this machine is logged in as two accounts; the company account cannot
-  see `huntout/huntout.github.io`. Use
-  `GH_TOKEN=$(gh auth token --user huntout) gh …` for any `gh` command against
-  this repo.
+- Any `gh` command against this repo must be authenticated as the `huntout`
+  account (the repo owner).
 - `astro dev` needs `ASTRO_TELEMETRY_DISABLED=1` in sandboxed environments where
   `~/Library/Preferences` is not writable.
 - `public/.htaccess` is carried over from the old site for parity; GitHub Pages

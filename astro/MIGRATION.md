@@ -1,6 +1,6 @@
 # Jekyll + Grunt → Astro migration report
 
-Owner decision: Item 89 (2026-12-23). Two rounds, both **local only** — nothing
+Owner decision (2026-12-23). Two rounds, both **local only** — nothing
 was published, `master` was not touched, no push happened, no workflow ran.
 
 - **Round 1** — migrate Jekyll + Grunt to Astro and reproduce every URL.
@@ -196,5 +196,4 @@ Still **owner-only** (nothing here touches production):
 - Search: **Pagefind** replaces Google CSE.
 - Sitemap: **yes**, `@astrojs/sitemap` (plus a `/sitemap.xml` alias).
 - Deployment: **GitHub Actions** on a GitHub-hosted runner (this repo is owned by
-  the personal account `huntout`, so the company "no hosted runners" rule does
-  not apply).
+  the personal account `huntout`).

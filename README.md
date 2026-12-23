@@ -61,11 +61,20 @@ git mv astro/src/content/drafts/<draft>.md astro/src/content/posts/YYYY-MM-DD-sl
 git commit -m "feat(posts): publish <slug>"
 ```
 
-## Deploying (not done yet)
+## Deploying
 
-The Astro build is **not** wired to GitHub Pages yet; `master` is still the live
-site. The intended steps are in
-[`astro/MIGRATION.md`](astro/MIGRATION.md#estimated-go-live-steps).
+The Astro build is wired to GitHub Pages through
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): a push to **`yo`**
+(or a manual `workflow_dispatch`) builds `astro/` and publishes `astro/dist/`.
+
+> ⚠️ **One-time owner step:** in **Settings → Pages**, set **Source** to
+> **GitHub Actions**. It is still on *Deploy from a branch*, which serves nothing
+> because `yo` has no root `index.html`; until it is switched the workflow runs
+> but nothing is published.
+
+`master` still holds the legacy Jekyll output and is left untouched as the
+rollback. Details: [`astro/README.md`](astro/README.md#deployment-github-actions)
+and [`astro/MIGRATION.md`](astro/MIGRATION.md).
 
 ## Manual configuration the owner still has to do
 
@@ -79,8 +88,8 @@ site. The intended steps are in
    ID into `astro/src/site.config.ts` → `ga4.measurementId`, set
    `ga4.enabled: true`. The old Universal Analytics tag (`UA-47439417-1`) is dead
    and has been removed.
-3. **GitHub Pages** — switch Pages to serve the Astro output (branch/folder or an
-   Actions workflow) once the migration is approved.
+3. **GitHub Pages** — set **Settings → Pages → Source** to **GitHub Actions** so
+   `.github/workflows/deploy.yml` can publish `astro/dist/`.
 
 ## Legacy Jekyll toolchain (kept for reference / rollback)
 
