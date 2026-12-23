@@ -33,7 +33,7 @@ astro/
   src/content/drafts/     AI draft inbox (never built)
   src/pages/              routes
   src/layouts/ src/components/ src/utils/ src/styles/
-  scripts/                migrate-posts.mjs, check-urls.mjs
+  scripts/                check-urls.mjs
   public/                 static assets (img, fonts, res, js, .htaccess, robots.txt, ...)
 ```
 
@@ -221,8 +221,9 @@ Jekyll tree was removed from `main`:
 - `scripts/check-urls.mjs` used to build its list from `app/_posts/*.md`; the 18
   legacy URLs are now frozen inside that script, so the check no longer depends on
   the tree (and still fails if a post is renamed).
-- `scripts/migrate-posts.mjs` is kept as the record of the one-shot migration. Its
-  input (`app/_posts`, `app/_postfiles`) is gone, so it can no longer run.
+- `scripts/migrate-posts.mjs` (the one-shot migration) was deleted too: its input
+  (`app/_posts`, `app/_postfiles`) is gone, and the old → new mapping it implemented
+  is documented above.
 - The legacy source is still in the history before that commit
   (`git log --diff-filter=D --oneline -- app`); the 2019 Jekyll *output* is the tag
   `legacy-2019` — that is the rollback.
