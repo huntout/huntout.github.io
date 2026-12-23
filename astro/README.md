@@ -29,13 +29,13 @@ Everything an owner tweaks by hand lives in [`src/site.config.ts`](src/site.conf
 ### Google Analytics 4
 
 `ga4.enabled` is `true`; `ga4.measurementId` is still the placeholder
-**`G-XXXXXXXXXX`**. The `Analytics.astro` component emits the `gtag.js` snippet
-only when `enabled` is true, so the placeholder ships a working build (Google
-simply ignores an unknown property) — but it collects nothing.
+**`G-XXXXXXXXXX`**. `Analytics.astro` emits the `gtag.js` snippet only when the
+ID looks real (non-empty, `G-`-prefixed, and not the placeholder), so the
+placeholder ships a build that loads **no** `gtag.js` and sets no cookies —
+exactly like the unconfigured Giscus component.
 
-> ⚠️ **Owner action:** replace `G-XXXXXXXXXX` with the real GA4 measurement ID
-> (`G-XXXXXXXXXX` is not a valid property). Until then the site sends hits to a
-> non-existent property.
+> ⚠️ **Owner action:** replace `G-XXXXXXXXXX` with the real GA4 measurement ID.
+> Until then the site sends no analytics hits at all.
 
 ### Giscus comments
 

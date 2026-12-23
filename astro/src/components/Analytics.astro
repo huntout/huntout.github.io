@@ -1,11 +1,22 @@
 ---
-import { site } from '../site.config';
+import { GA4_PLACEHOLDER, site } from '../site.config';
 
 const { enabled, measurementId } = site.ga4;
+
+/**
+ * Emits the GA4 `gtag.js` snippet only when a *real* measurement ID is set.
+ * The repo ships the `G-XXXXXXXXXX` placeholder, which is shaped like a real ID
+ * but points at no property: emitting it would load ~450 KB of `gtag.js` on
+ * every page and set cookies for nothing. Mirrors `Comments.astro` — an
+ * unconfigured value renders nothing at all. See README.md for the real ID.
+ */
+const isRealMeasurementId = (id: string): boolean =>
+  id !== '' && id !== GA4_PLACEHOLDER && /^G-[A-Z0-9]{6,}$/.test(id);
+const configured = enabled && isRealMeasurementId(measurementId);
 ---
 
 {
-  enabled && (
+  configured && (
     <>
       <script async src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`} />
       <script is:inline define:vars={{ measurementId }}>

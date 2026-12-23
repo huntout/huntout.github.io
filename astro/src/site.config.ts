@@ -1,10 +1,18 @@
 /**
+ * The placeholder GA4 measurement ID shipped in the repo. It is shaped like a
+ * real ID but points at no property, so `Analytics.astro` treats it (like an
+ * empty value) as "not configured" and renders nothing — no `gtag.js`, no
+ * cookies. Replace it with the real ID to turn analytics on.
+ */
+export const GA4_PLACEHOLDER = 'G-XXXXXXXXXX';
+
+/**
  * Central site configuration. Everything an owner may need to tweak by hand
  * (analytics, comments, search) lives here.
  *
  * ⚠️ OWNER ACTION REQUIRED — see README.md for the full go-live checklist:
- *  1. `ga4.measurementId` is still the `G-XXXXXXXXXX` placeholder. Replace it
- *     with the real GA4 measurement ID before the site goes live.
+ *  1. `ga4.measurementId` is still the `G-XXXXXXXXXX` placeholder. Analytics
+ *     stays off until it holds the real GA4 measurement ID.
  *  2. `giscus.repoId` / `giscus.categoryId` are empty. Comments stay safely
  *     hidden until both are filled in (see Comments.astro).
  */
@@ -19,12 +27,13 @@ export const site = {
   url: 'https://huntout.github.io',
   /**
    * Google Analytics 4. The old Universal Analytics tag (UA-47439417-1) is dead.
-   * `measurementId` is a placeholder — the owner must replace it with the real
-   * GA4 ID (`G-XXXXXXXXXX` is not a valid property).
+   * While `measurementId` is the `G-XXXXXXXXXX` placeholder (or empty)
+   * `Analytics.astro` emits nothing at all; replace it with the real GA4 ID to
+   * enable tracking.
    */
   ga4: {
     enabled: true,
-    measurementId: 'G-XXXXXXXXXX',
+    measurementId: GA4_PLACEHOLDER,
   },
   /**
    * Giscus comments (GitHub Discussions). The old Disqus thread is replaced by
