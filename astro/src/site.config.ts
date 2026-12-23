@@ -13,8 +13,6 @@ export const GA4_PLACEHOLDER = 'G-XXXXXXXXXX';
  * ⚠️ OWNER ACTION REQUIRED — see README.md for the full go-live checklist:
  *  1. `ga4.measurementId` is still the `G-XXXXXXXXXX` placeholder. Analytics
  *     stays off until it holds the real GA4 measurement ID.
- *  2. `giscus.repoId` / `giscus.categoryId` are empty. Comments stay safely
- *     hidden until both are filled in (see Comments.astro).
  */
 export const site = {
   name: 'huntout.github.io',
@@ -37,16 +35,18 @@ export const site = {
   },
   /**
    * Giscus comments (GitHub Discussions). The old Disqus thread is replaced by
-   * this. `repoId` / `categoryId` are empty placeholders: the component renders
-   * nothing until the owner fills them in, so an unconfigured build is safe.
-   * See README.md for how to obtain both IDs.
+   * this. `repoId` is the repository node id and `categoryId` the node id of its
+   * `Announcements` discussion category (only maintainers can start discussions
+   * there, so the giscus app is the one that creates them). The component
+   * renders nothing while either value is empty, so an unconfigured build is
+   * safe.
    */
   giscus: {
     enabled: true,
     repo: 'huntout/huntout.github.io',
-    repoId: '',
+    repoId: 'MDEwOlJlcG9zaXRvcnkxNzIzODQ4Ng==',
     category: 'Announcements',
-    categoryId: '',
+    categoryId: 'DIC_kwDOAQcJ1s4DOKYf',
     mapping: 'pathname',
     reactionsEnabled: '1',
     inputPosition: 'bottom',
