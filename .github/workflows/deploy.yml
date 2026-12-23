@@ -8,11 +8,11 @@ on:
   # Lets the owner run the first deploy without pushing an empty commit.
   workflow_dispatch:
 
-# Least privilege for the two Pages jobs below.
+# Least privilege: jobs only read the repo by default. The Pages + OIDC
+# permissions are granted to the deploy job alone (the build job never needs
+# them).
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One Pages deployment at a time; never cancel a deploy that is already running.
 concurrency:
@@ -66,6 +66,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
