@@ -37,3 +37,6 @@ app/_bower_components
 dist
 node_modules
 .tmp
+
+# Keep the Actions workflows visible: the ".*/" rule above hides dot-directories.
+!.github/
