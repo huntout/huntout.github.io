@@ -1,0 +1,27 @@
+---
+import { site } from '../site.config';
+
+const { pathname } = Astro.url;
+const items = [
+  { href: '/archive/', label: 'Archive', title: 'Archive posts' },
+  { href: '/tags/', label: 'Tags', title: 'Archive posts order by tag' },
+  { href: '/about/', label: 'About me', title: undefined },
+];
+---
+
+<header>
+  <h1 class="logo" onclick="document.location.href='/'">
+    <a href="/"><img src="/img/logo.png" alt={site.name} /></a>
+  </h1>
+  <ul class="navigation">
+    {
+      items.map((item) => (
+        <li>
+          <a href={item.href} class={pathname.startsWith(item.href) ? 'active' : undefined} title={item.title}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</header>

@@ -1,0 +1,17 @@
+---
+import { site } from '../site.config';
+
+const { cx } = site.cse;
+---
+
+<script is:inline define:vars={{ cx }}>
+  (function () {
+    var gcse = document.createElement('script');
+    gcse.type = 'text/javascript';
+    gcse.async = true;
+    gcse.src = 'https://cse.google.com/cse.js?cx=' + cx;
+    var s = document.getElementsByTagName('script')[0];
+    s.parentNode.insertBefore(gcse, s);
+  })();
+</script>
+<div set:html="<gcse:searchbox-only></gcse:searchbox-only>"></div>

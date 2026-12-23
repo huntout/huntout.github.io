@@ -1,0 +1,57 @@
+---
+import 'normalize.css/normalize.css';
+import 'font-awesome/css/font-awesome.min.css';
+import '../styles/global.scss';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Analytics from '../components/Analytics.astro';
+import { site } from '../site.config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Absolute path or full URL of the social preview image. */
+  ogImage?: string;
+  wide?: boolean;
+  publishedTime?: string;
+}
+
+const { title, description = site.description, ogImage, wide = false, publishedTime } = Astro.props;
+const pageTitle = title ? `${title} — ${site.name}` : site.name;
+const pageUrl = new URL(Astro.url.pathname, site.url).href;
+const ogImageUrl = ogImage ? new URL(ogImage, site.url).href : undefined;
+---
+
+<!doctype html>
+<html class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>{pageTitle}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {title && <meta property="og:title" content={title} />}
+    <meta name="description" content={description} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@huntout" />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="zh_CN" />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+
+    <link rel="alternate" type="application/atom+xml" title={site.name} href={`${site.url}/atom.xml`} />
+    <script src="/js/head.js" is:inline></script>
+  </head>
+
+  <body class={wide ? 'wide' : undefined}>
+    <div class="body-wrapper">
+      <Header />
+      <slot />
+      <Footer />
+    </div>
+    <Analytics />
+  </body>
+</html>

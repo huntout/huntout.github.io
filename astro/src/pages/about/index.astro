@@ -1,0 +1,38 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+
+const social = [
+  { href: 'https://weibo.com/huntout', icon: 'fa-weibo' },
+  { href: 'https://twitter.com/huntout', icon: 'fa-twitter' },
+  { href: 'https://github.com/huntout', icon: 'fa-github' },
+  { href: 'https://instagram.com/huntout', icon: 'fa-instagram' },
+  { href: 'https://www.flickr.com/photos/huntout/', icon: 'fa-flickr' },
+  { href: 'https://www.facebook.com/huntout', icon: 'fa-facebook-square' },
+];
+---
+
+<PageLayout
+  title="About"
+  description="My name is Huntout Zhang. I'm a Chinese senior software engineer living in Beijing with a passion for technology."
+>
+  <div class="right-img" style="width: 18.3em; height: 18.3em;"><img src="/img/huntout.png" alt="Huntout Zhang" /></div>
+  <p>
+    My name is Huntout Zhang. I'm a Chinese senior software engineer living in Beijing with a passion for
+    technology.
+  </p>
+  <div class="clearfix">
+    <h2>Elsewhere</h2>
+    <p>
+      You can find me on a variety of world wild interweb sites where my username is usually "<b><i
+          >huntout</i
+        ></b>".
+    </p>
+    <div style="font-size: 3.7em;">
+      {
+        social.map((item) => (
+          <a href={item.href} target="_blank" rel="me"><i class={`fa fa-fw ${item.icon}`} /></a>
+        ))
+      }
+    </div>
+  </div>
+</PageLayout>

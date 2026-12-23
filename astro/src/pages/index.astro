@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostExcerpt from '../components/PostExcerpt.astro';
+import { sortPosts } from '../utils/posts';
+
+const posts = sortPosts(await getCollection('posts', ({ data }) => !data.draft)).slice(0, 25);
+---
+
+<BaseLayout>
+  <div class="shadow">
+    <div class="content home" id="recent-posts">
+      {posts.map((post) => <PostExcerpt post={post} />)}
+      <div class="breaker"></div>
+      <div class="more"><a href="/archive/">More...</a></div>
+    </div>
+  </div>
+  <script src="/js/index.js" is:inline></script>
+</BaseLayout>

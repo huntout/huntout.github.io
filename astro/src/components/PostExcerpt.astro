@@ -1,0 +1,32 @@
+---
+import type { Post } from '../utils/posts';
+import { excerpt, formatMonthYear, isoDate, postPath } from '../utils/posts';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { data } = post;
+const url = postPath(post);
+const photo = data.photo_url;
+---
+
+<a href={url} class={`post-excerpt${photo ? ' photo' : ''}`}>
+  <div class="padded-content">
+    {
+      photo ? (
+        <>
+          <div class="title">{data.photo_title ?? data.title}</div>
+          <div class="image" style={`background-image: url('${url}${photo}');`} />
+        </>
+      ) : (
+        <>
+          <div class="title">{data.title}</div>
+          <info datetime={isoDate(data.date)}>{formatMonthYear(data.date)}</info>
+          <span class="body">{data.description ?? excerpt(post)}</span>
+        </>
+      )
+    }
+  </div>
+</a>

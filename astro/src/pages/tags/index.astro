@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import { cgiEscape, formatDate, postPath, sortPosts, type Post } from '../../utils/posts';
+
+const posts = sortPosts(await getCollection('posts', ({ data }) => !data.draft));
+
+const tags = new Map<string, Post[]>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    const bucket = tags.get(tag) ?? [];
+    bucket.push(post);
+    tags.set(tag, bucket);
+  }
+}
+const sortedTags = [...tags.keys()].sort();
+---
+
+<PageLayout title="Tag Index" description="Archive posts sorted by tag">
+  <img src="/img/tags.png" style="width: 6em; height: 6em;" align="right" alt="tags" />
+  <div class="tags-page">
+    <ul class="tags-box">
+      {
+        sortedTags.map((tag) => (
+          <li>
+            <a href={`#${cgiEscape(tag)}`}>
+              {tag} <sup>{tags.get(tag)?.length}</sup>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      sortedTags.map((tag) => (
+        <>
+          <h3 id={cgiEscape(tag)}>{tag}</h3>
+          <ul class="posts">
+            {tags.get(tag)?.map((post) => (
+              <li>
+                {formatDate(post.data.date)} &raquo; <a href={postPath(post)}>{post.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))
+    }
+  </div>
+</PageLayout>

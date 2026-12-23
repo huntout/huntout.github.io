@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import SearchBox from '../../components/SearchBox.astro';
+import { formatDate, postPath, sortPosts } from '../../utils/posts';
+
+const posts = sortPosts(await getCollection('posts', ({ data }) => !data.draft));
+---
+
+<PageLayout title="Archive" description="Archive posts">
+  <img src="/img/archive.png" style="width: 5em; height: 5em;" align="right" alt="archive" />
+  <SearchBox />
+  <ul>
+    {posts.map((post) => (
+      <li>
+        {formatDate(post.data.date)} &raquo; <a href={postPath(post)}>{post.data.title}</a>
+      </li>
+    ))}
+  </ul>
+</PageLayout>

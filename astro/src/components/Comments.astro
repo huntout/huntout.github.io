@@ -1,0 +1,29 @@
+---
+import { site } from '../site.config';
+
+const { enabled, repo, repoId, category, categoryId, mapping, reactionsEnabled, inputPosition, lang } =
+  site.giscus;
+---
+
+{
+  enabled && repoId && categoryId ? (
+    <div class="giscus">
+      <script
+        src="https://giscus.app/client.js"
+        data-repo={repo}
+        data-repo-id={repoId}
+        data-category={category}
+        data-category-id={categoryId}
+        data-mapping={mapping}
+        data-reactions-enabled={reactionsEnabled}
+        data-emit-metadata="0"
+        data-input-position={inputPosition}
+        data-theme="light"
+        data-lang={lang}
+        crossorigin="anonymous"
+        async
+        is:inline
+      />
+    </div>
+  ) : null
+}
