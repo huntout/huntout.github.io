@@ -167,3 +167,5 @@ f9a1b2d fix(pages): restore the official workflow permissions and correct the li
 6. 发布前先确认托管平台的构建方式，别让一次 push 把线上换掉。
 
 18 个 URL，一个没变。
+
+> 补记：这篇文章发布当天，源分支就从 `yo` 改名成了 `main` —— 上面的 `branches: [yo]` 是当时的真实配置，现在触发条件是 `main`。顺带一个坑：`github-pages` 环境有自己的部署分支白名单，改名时要一起改，否则 deploy job 会在第一步之前就失败。
