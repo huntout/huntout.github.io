@@ -47,6 +47,13 @@ const ogImageUrl = ogImage ? new URL(ogImage, site.url).href : undefined;
   </head>
 
   <body class={wide ? 'wide' : undefined}>
+    <!--[if lt IE 8]>
+      <p class="browsehappy">
+        You are using an <strong>outdated</strong> browser. Please
+        <a href="https://browsehappy.com/" target="_blank">upgrade your browser</a> to improve your
+        experience.
+      </p>
+    <![endif]-->
     <div class="body-wrapper">
       <Header />
       <slot />

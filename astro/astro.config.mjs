@@ -38,6 +38,9 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   markdown: {
+    // The old Jekyll site did not enable redcarpet's `smart` extension, so keep
+    // straight quotes/dashes instead of Astro's default smartypants output.
+    smartypants: false,
     shikiConfig: { theme: 'solarized-dark' },
   },
   vite: {

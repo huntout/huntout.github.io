@@ -122,6 +122,13 @@ $ cd astro && pnpm build
 - **`align="right"`** on two icon images is obsolete HTML but still honoured by
   browsers and styled by the theme (`img[align=right]`), so it was kept and the
   Astro JSX type widened in `src/env.d.ts`.
+- **Markdown rendering** is pinned to match the old output: Astro enables
+  `smartypants` by default (curly quotes, en-dashes) but the old redcarpet config
+  did not, so it is disabled in `astro.config.mjs`. Astro also *fixes* one old
+  bug — Jekyll/Liquid used to swallow `{{#foo}}` / `{{/foo}}` inside a code block
+  in the Sublime Text post; the Astro build renders them.
+- The legacy IE8 `browsehappy` conditional comment is kept in `BaseLayout.astro`
+  for markup parity even though no modern browser evaluates it.
 - The theme SCSS still uses legacy `@import` and was modernised only where Dart
   Sass 2.0 would break (`math.div`, `color.adjust`); the `@import` deprecation is
   silenced in `astro.config.mjs`.
