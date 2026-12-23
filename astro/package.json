@@ -1,0 +1,22 @@
+{
+  "name": "huntout-github-io-astro",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Astro rewrite of https://huntout.github.io",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:urls": "node scripts/check-urls.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "astro": "^5.0.0",
+    "font-awesome": "^4.7.0",
+    "normalize.css": "^8.0.1",
+    "sass": "^1.83.0",
+    "typescript": "^5.7.0"
+  }
+}
