@@ -1,3 +1,14 @@
 .giscus {
   margin-top: 2em;
 }
+
+.giscus--unconfigured {
+  padding: 1em;
+  border: 1px dashed #ddd;
+  border-radius: 4px;
+  color: #999;
+
+  code {
+    color: #666;
+  }
+}

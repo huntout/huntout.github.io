@@ -3,10 +3,20 @@ import { site } from '../site.config';
 
 const { enabled, repo, repoId, category, categoryId, mapping, reactionsEnabled, inputPosition, lang } =
   site.giscus;
+
+/**
+ * Giscus renders only when it is enabled *and* both IDs are configured. With
+ * empty `repoId` / `categoryId` (the shipped default) this component renders
+ * nothing at all, so an unconfigured build stays green. See README.md for how
+ * the owner obtains the two IDs.
+ */
+const configured = Boolean(enabled && repoId && categoryId);
+// A visible hint in `astro dev` only — never in the built site.
+const showDevHint = enabled && !configured && import.meta.env.DEV;
 ---
 
 {
-  enabled && repoId && categoryId ? (
+  configured ? (
     <div class="giscus">
       <script
         src="https://giscus.app/client.js"
@@ -24,6 +34,14 @@ const { enabled, repo, repoId, category, categoryId, mapping, reactionsEnabled, 
         async
         is:inline
       />
+    </div>
+  ) : showDevHint ? (
+    <div class="giscus giscus--unconfigured">
+      <p>
+        Giscus is enabled but not configured: fill in <code>giscus.repoId</code> and{' '}
+        <code>giscus.categoryId</code> in <code>src/site.config.ts</code> (see README.md). Comments
+        stay hidden until then.
+      </p>
     </div>
   ) : null
 }
