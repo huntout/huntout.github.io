@@ -67,14 +67,21 @@ The Astro build is wired to GitHub Pages through
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): a push to **`yo`**
 (or a manual `workflow_dispatch`) builds `astro/` and publishes `astro/dist/`.
 
-> ⚠️ **One-time owner step:** in **Settings → Pages**, set **Source** to
-> **GitHub Actions**. It is still on *Deploy from a branch*, which serves nothing
-> because `yo` has no root `index.html`; until it is switched the workflow runs
-> but nothing is published.
+What is live right now: `https://huntout.github.io/` still serves the **2019
+`master` build** (HTTP 200, `last-modified: 2019-01-15`). Pages is configured as
+**`build_type: legacy`** with source **`yo` / `/`**, and `yo` has no `index.html`
+at its root.
 
-`master` still holds the legacy Jekyll output and is left untouched as the
-rollback. Details: [`astro/README.md`](astro/README.md#deployment-github-actions)
-and [`astro/MIGRATION.md`](astro/MIGRATION.md).
+> ⚠️ **Switch Pages before you push `yo`.** While Pages is on the legacy `yo`
+> source, pushing `yo` makes Pages run its own legacy Jekyll build of that branch
+> and replace the live site with a broken one. So first set
+> **Settings → Pages → Source** to **GitHub Actions**, then push `yo` (or run the
+> workflow manually) to publish `astro/dist/`.
+
+Rollback: set the Pages source back to **Deploy from a branch → `master` / `/`**
+(the legacy build that is live today). `master` is left untouched as the rollback
+path. Details: [`astro/README.md`](astro/README.md#deployment-github-actions) and
+[`astro/MIGRATION.md`](astro/MIGRATION.md).
 
 ## Manual configuration the owner still has to do
 

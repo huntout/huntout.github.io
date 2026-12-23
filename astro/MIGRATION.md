@@ -181,9 +181,12 @@ Still **owner-only** (nothing here touches production):
 1. Replace `G-XXXXXXXXXX` with the real GA4 measurement ID.
 2. Enable Discussions + install the giscus app, then fill in `giscus.repoId` /
    `giscus.categoryId`.
-3. Repo → Settings → Pages → set **Source** to **GitHub Actions** (currently
-   `build_type: legacy`, source `yo` `/`, which serves nothing because `yo` has
-   no root `index.html`).
+3. Repo → Settings → Pages → set **Source** to **GitHub Actions**. Pages is
+   currently `build_type: legacy` with source `yo` `/`; the live site is still
+   the 2019 `master` build (HTTP 200, `last-modified: 2019-01-15`), and pushing
+   `yo` while the legacy source is active would replace it with a broken build.
+   Switch the source **before** pushing `yo`; to roll back, set the source back
+   to `master` `/`.
 4. Merge `feat/astro` into `yo` and push (or run the workflow manually) to
    trigger the first deploy.
 5. Verify the live URLs listed in [README.md](README.md#owner-verify-after-the-first-deploy).

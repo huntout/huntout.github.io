@@ -100,19 +100,27 @@ The job: `pnpm/action-setup` (7.33.7, matching `lockfileVersion: 5.4`) →
 `pnpm build` → `pnpm check:urls` → `actions/upload-pages-artifact` (`astro/dist`)
 → `actions/deploy-pages`. It uses the default `GITHUB_TOKEN`; no secrets needed.
 
-### Owner: one-time Pages switch (required, otherwise nothing deploys)
+### Owner: one-time Pages switch (do this *before* pushing `yo`)
 
-Pages is currently configured as **`build_type: legacy`, source `yo` / `/`** —
-and `yo` has no `index.html` at its root, so the legacy setup serves nothing.
-Before the first deploy:
+What is live today: `https://huntout.github.io/` returns HTTP 200 and serves the
+**2019 `master` build** (`last-modified: 2019-01-15`). Pages is configured as
+**`build_type: legacy`** with source **`yo` / `/`** — and `yo` has no
+`index.html` at its root.
+
+That combination is a trap: while Pages is on the legacy `yo` source, pushing
+`yo` makes Pages run its own legacy Jekyll build of that branch and **replace the
+live site with a broken one**. So switch the source first:
 
 1. Repo → **Settings → Pages**.
 2. Under **Build and deployment → Source**, change **Deploy from a branch** to
    **GitHub Actions**.
 3. Confirm no custom domain / CNAME is configured (the site is served from
    `https://huntout.github.io`).
-4. Merge `feat/astro` into `yo` (the workflow file must exist on `yo`), then
-   push — or run the workflow manually from the Actions tab.
+4. Only then merge `feat/astro` into `yo` (the workflow file must exist on `yo`)
+   and push — or run the workflow manually from the Actions tab.
+
+**Rollback:** set the Pages source back to **Deploy from a branch → `master` /
+`/`** (the legacy build that is live today).
 
 Nothing in this repo changes the Pages settings, pushes, or triggers a workflow;
 those are owner actions by design.
