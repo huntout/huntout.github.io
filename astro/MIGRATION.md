@@ -1,7 +1,13 @@
 # Jekyll + Grunt → Astro migration report
 
-Owner decision: Item 89 (2026-12-23). This round is **migration + local build
-only** — nothing was published, `master` was not touched, no push happened.
+Owner decision: Item 89 (2026-12-23). Two rounds, both **local only** — nothing
+was published, `master` was not touched, no push happened, no workflow ran.
+
+- **Round 1** — migrate Jekyll + Grunt to Astro and reproduce every URL.
+- **Round 2** — make the site go-live ready: enable GA4 + Giscus, replace Google
+  CSE with Pagefind, add `@astrojs/sitemap`, and add the GitHub Actions Pages
+  workflow. See [Round 2](#round-2--go-live-prep-2026-12-23) and
+  [README.md](README.md) for the owner's manual steps.
 
 ## What was done
 
@@ -66,9 +72,7 @@ Non-post URLs that are also preserved: `/`, `/archive/`, `/tags/`, `/about/`,
 ## Build
 
 ```
-$ cd astro && pnpm build
-11:59:42 [content] Synced content
-11:59:43 [build] ✓ Completed in 979ms.
+$ cd astro && pnpm build          # = astro build && pagefind --site dist
  generating static routes
    ▶ src/pages/404.astro              └─ /404.html
    ▶ src/pages/[year]/[month]/[day]/[slug].astro   └─ 18 post pages
@@ -78,27 +82,41 @@ $ cd astro && pnpm build
    ▶ src/pages/index.astro            └─ /index.html
    ▶ src/pages/tags/index.astro       └─ /tags/index.html
 [postfiles] ... (9 folders copied into their post URL directories)
-[build] 23 page(s) built in 828ms
+[@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+[sitemap-alias] /sitemap.xml -> sitemap-0.xml
+[build] 23 page(s) built in 1.42s
 [build] Complete!
+
+Running Pagefind v1.6.0 (Extended)
+Source:       "dist"
+Output:       "dist/pagefind"
+[Walking source directory]
+Found 23 files matching **/*.{html}
+[Building search indexes]
+  Indexed 1 language
+  Indexed 23 pages
+  Indexed 1895 words
+Finished in 0.019 seconds
 ```
 
-- `pnpm check` → 0 errors, 0 warnings, 0 hints (27 files).
+- `pnpm check` → 0 errors, 0 warnings, 0 hints (28 files).
 - `pnpm check:urls` → `OK: all 18 post URLs present in dist/`.
-- Output: `astro/dist/` (4.9 MB, 89 files). `dist/` is git-ignored.
+- Output: `astro/dist/` (includes `pagefind/`, `sitemap.xml`,
+  `sitemap-index.xml`, `sitemap-0.xml`). `dist/` is git-ignored.
 
 ## External dependencies: kept / removed / pending
 
 | dependency | old | decision |
 | --- | --- | --- |
-| Google Analytics | `UA-47439417-1` (Universal Analytics) | **Removed.** UA is dead. GA4 slot added in `site.config.ts` (`ga4.enabled: false`, placeholder ID) — owner creates the property. |
+| Google Analytics | `UA-47439417-1` (Universal Analytics) | **Replaced by GA4** (Round 2). `site.config.ts` has `ga4.enabled: true` and the placeholder ID `G-XXXXXXXXXX`; the owner must swap in the real measurement ID. |
 | Tencent Analytics | `tajs.qq.com/stats?sId=66159975` | **Removed.** Service effectively dead; script no longer emitted. |
 | Feedburner RSS | `feeds.feedburner.com/huntout` | **Removed.** Feedburner is shut down. Replaced by a self-hosted Atom feed at `/atom.xml` (URL preserved). |
-| Google CSE | `cse.google.com/cse.js?cx=017391129284672411347:bmqjgqnrcng` | **Kept** on `/archive/` and `/404.html`. Programmable Search Engine still works and needs no repo config. |
-| Disqus | `huntout.disqus.com/embed.js` | **Replaced by Giscus** (`src/components/Comments.astro`), currently `enabled: false` until the owner configures it (see README). Old comments are not migrated. |
+| Google CSE | `cse.google.com/cse.js?cx=017391129284672411347:bmqjgqnrcng` | **Removed** (Round 2). Replaced by **Pagefind**, a build-time static index with no third-party dependency. `/archive/` and `/404.html` keep their search entry points. |
+| Disqus | `huntout.disqus.com/embed.js` | **Replaced by Giscus** (Round 2: `giscus.enabled: true`). `repoId`/`categoryId` are empty placeholders and the component renders nothing until the owner fills them in (see README). Old comments are not migrated. |
 | Bower / `_bower_components` | normalize-css, jquery, modernizr, font-awesome | **Removed.** normalize.css + font-awesome come from npm; jQuery and modernizr were shipped by bower but never referenced by the site. |
 | Compass | grunt-contrib-compass | **Removed.** The theme SCSS was already Compass-free (its own mixins). |
 | Pygments | `pygments.rb` | **Removed.** Shiki (`solarized-dark`), matching the old theme. |
-| Jekyll plugins | `postfiles.rb`, `sitemap_generator.rb` | **Removed.** postfiles → build integration; sitemap → not yet reimplemented (see pending). |
+| Jekyll plugins | `postfiles.rb`, `sitemap_generator.rb` | **Removed.** postfiles → build integration; sitemap → `@astrojs/sitemap` + a `sitemap-alias` integration (Round 2). |
 
 ## Surprises / things worth knowing
 
@@ -106,9 +124,12 @@ $ cd astro && pnpm build
   (the bower folder was published verbatim to `master`). The icons now come from
   the `font-awesome` npm package and the font files are content-hashed under
   `/_astro/`, so `/_bower_components/` is no longer needed.
-- **The old `sitemap.xml` is gone.** It was generated by a Jekyll plugin. Astro
-  has no sitemap integration installed yet, so `dist/sitemap.xml` does not exist.
-  Add `@astrojs/sitemap` before go-live if the sitemap matters for SEO.
+- **The sitemap is back (Round 2).** `@astrojs/sitemap` writes
+  `sitemap-index.xml` + `sitemap-0.xml`; the `sitemap-alias` integration mirrors
+  the single chunk to `/sitemap.xml`, so the old URL works again.
+- **Search moved to Pagefind (Round 2).** The index is generated at build time
+  (`pagefind --site dist`) and the UI bundle is loaded from `/pagefind/`, so
+  search only works against a built site — not in `pnpm dev`.
 - **Post ordering** is newest-first, with same-day ties broken reverse
   alphabetically by file name — that is what Jekyll did (`rvm` before
   `iterm2-oh-my-zsh`). Reproduced in `src/utils/posts.ts`.
@@ -133,22 +154,47 @@ $ cd astro && pnpm build
   Sass 2.0 would break (`math.div`, `color.adjust`); the `@import` deprecation is
   silenced in `astro.config.mjs`.
 
-## Estimated go-live steps (not executed)
+## Round 2 — go-live prep (2026-12-23)
 
-1. Decide the deployment shape: GitHub Pages from `astro/dist/` via an Actions
-   workflow, or publish `astro/dist/` to `master` (the current model). Note the
-   owner's constraint: **no GitHub-hosted runners**, so an Actions workflow would
-   need a self-hosted runner.
-2. Add `@astrojs/sitemap` (and decide on `robots.txt`/`sitemap.xml` contents).
-3. Configure Giscus + GA4 (see README) and re-enable them.
-4. Build, run `pnpm check:urls`, and diff `astro/dist/` against the live `master`
-   output for the 18 posts before switching traffic.
-5. Keep `app/` + `master` as the rollback until the new site is verified live.
+| change | where |
+| --- | --- |
+| GA4 enabled, placeholder ID `G-XXXXXXXXXX` | `src/site.config.ts`, `src/components/Analytics.astro` |
+| Giscus enabled, empty `repoId`/`categoryId` → component renders nothing | `src/site.config.ts`, `src/components/Comments.astro` |
+| Google CSE removed, Pagefind search added | `src/components/SearchBox.astro`, `src/styles/_search.scss` (replaces `_google-cse.scss`), `package.json` build script |
+| `@astrojs/sitemap` + `/sitemap.xml` alias + `robots.txt` sitemap line | `astro.config.mjs`, `public/robots.txt` |
+| Pages deploy workflow | `.github/workflows/deploy.yml` (new) |
+| `.github/` un-ignored (the root `.*/` rule hid it) | `.gitignore` |
 
-## Pending owner decisions
+Verified locally: `pnpm build` (23 pages + Pagefind index), `pnpm check`
+(0 errors), `pnpm check:urls` (18/18), and a real browser run of the Pagefind UI
+on `/archive/` and `/404.html` (query pre-filled from the missing path).
 
-- GA4 measurement ID (or drop analytics entirely).
-- Giscus `repoId` / `categoryId` (or keep Disqus).
-- Whether to keep Google CSE or switch to an offline search (e.g. Pagefind).
-- Whether `sitemap.xml` matters enough to add `@astrojs/sitemap`.
-- Deployment mechanism (self-hosted runner vs. publishing `dist/` to `master`).
+## Go-live steps
+
+Done in Round 2: the deployment shape is **GitHub Actions → GitHub Pages**
+(`.github/workflows/deploy.yml`, `ubuntu-latest`, triggered on push to `yo`);
+`@astrojs/sitemap` and Pagefind are installed; GA4 + Giscus are enabled with
+placeholders.
+
+Still **owner-only** (nothing here touches production):
+
+1. Replace `G-XXXXXXXXXX` with the real GA4 measurement ID.
+2. Enable Discussions + install the giscus app, then fill in `giscus.repoId` /
+   `giscus.categoryId`.
+3. Repo → Settings → Pages → set **Source** to **GitHub Actions** (currently
+   `build_type: legacy`, source `yo` `/`, which serves nothing because `yo` has
+   no root `index.html`).
+4. Merge `feat/astro` into `yo` and push (or run the workflow manually) to
+   trigger the first deploy.
+5. Verify the live URLs listed in [README.md](README.md#owner-verify-after-the-first-deploy).
+6. Keep `app/` + `master` as the rollback until the new site is verified live.
+
+## Owner decisions (resolved 2026-12-23)
+
+- GA4: **keep**, enabled with a placeholder ID — owner supplies the real ID.
+- Comments: **Giscus**, enabled with empty IDs — owner supplies `repoId`/`categoryId`.
+- Search: **Pagefind** replaces Google CSE.
+- Sitemap: **yes**, `@astrojs/sitemap` (plus a `/sitemap.xml` alias).
+- Deployment: **GitHub Actions** on a GitHub-hosted runner (this repo is owned by
+  the personal account `huntout`, so the company "no hosted runners" rule does
+  not apply).
