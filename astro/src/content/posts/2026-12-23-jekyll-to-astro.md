@@ -2,7 +2,7 @@
 title: "把 Jekyll 站迁到 Astro，18 个旧 URL 一个都不能变"
 date: 2026-12-23
 tags: ["astro", "jekyll", "migration", "github-pages"]
-description: "把 2014 年的 Jekyll + Grunt 博客整体迁到 Astro，旧树原样留作回滚，18 个旧 URL 逐个断言不变。"
+description: "把 2014 年的 Jekyll + Grunt 博客整体迁到 Astro，18 个旧 URL 逐个断言不变。"
 draft: false
 comments: true
 ---
