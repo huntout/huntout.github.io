@@ -78,18 +78,20 @@ restored from the tag **`legacy-2019`** (the 2019 Jekyll output that used to liv
 on `master`). Details: [`astro/README.md`](astro/README.md#deployment-github-actions)
 and [`astro/MIGRATION.md`](astro/MIGRATION.md).
 
-## Manual configuration the owner still has to do
+## Configuration
 
-1. **Comments (Giscus)** — `astro/src/site.config.ts` → `giscus`.
-   - Discussions are enabled on the repository; the category is `Announcements`.
-   - Install the [giscus app](https://github.com/apps/giscus) on the repository.
-   - `repoId` / `categoryId` and `enabled: true` in the config.
-2. **Analytics (GA4)** — create a GA4 property, put the `G-XXXXXXX` measurement
-   ID into `astro/src/site.config.ts` → `ga4.measurementId`, set
-   `ga4.enabled: true`. The old Universal Analytics tag (`UA-47439417-1`) is dead
-   and has been removed.
-3. **GitHub Pages** — done: **Settings → Pages → Source** is **GitHub Actions**,
-   so `.github/workflows/deploy.yml` publishes `astro/dist/`.
+All of it lives in `astro/src/site.config.ts`:
+
+1. **Comments (Giscus)** — Discussions are enabled on the repository, the
+   category is `Announcements`, the [giscus app](https://github.com/apps/giscus)
+   is installed, and `repoId` / `categoryId` are filled in. Empty ids make the
+   component render nothing, so the config fails safe.
+2. **Analytics (GA4)** — `ga4.measurementId` is the `G-PCXXQ0239E` web stream of
+   the GA4 property `huntout.github.io - GA4`. The old Universal Analytics tag
+   (`UA-47439417-1`) is dead and has been removed; while the id is empty or the
+   `G-XXXXXXXXXX` placeholder, `Analytics.astro` emits no `gtag.js` at all.
+3. **GitHub Pages** — **Settings → Pages → Source** is **GitHub Actions**, so
+   `.github/workflows/deploy.yml` publishes `astro/dist/`.
 
 ## Legacy Jekyll toolchain (kept for reference / rollback)
 

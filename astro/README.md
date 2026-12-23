@@ -100,6 +100,12 @@ The job: `pnpm/action-setup` (7.33.7, matching `lockfileVersion: 5.4`) →
 `pnpm build` → `pnpm check:urls` → `actions/upload-pages-artifact` (`astro/dist`)
 → `actions/deploy-pages`. It uses the default `GITHUB_TOKEN`; no secrets needed.
 
+⚠️ The `github-pages` **environment** has a branch policy that must list the
+deploy branch (`main`). A deploy from any other branch fails before its first
+step — the job shows up as failed with no steps at all. If the branch is ever
+renamed again, update **Settings → Environments → github-pages → Deployment
+branch rules** in the same change.
+
 ### Owner: Pages source (done)
 
 **Settings → Pages → Source** is **GitHub Actions** (`build_type: workflow`), so

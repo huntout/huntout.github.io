@@ -9,10 +9,6 @@ export const GA4_PLACEHOLDER = 'G-XXXXXXXXXX';
 /**
  * Central site configuration. Everything an owner may need to tweak by hand
  * (analytics, comments, search) lives here.
- *
- * ⚠️ OWNER ACTION REQUIRED — see README.md for the full go-live checklist:
- *  1. `ga4.measurementId` is still the `G-XXXXXXXXXX` placeholder. Analytics
- *     stays off until it holds the real GA4 measurement ID.
  */
 export const site = {
   name: 'huntout.github.io',
@@ -31,7 +27,7 @@ export const site = {
    */
   ga4: {
     enabled: true,
-    measurementId: GA4_PLACEHOLDER,
+    measurementId: 'G-PCXXQ0239E',
   },
   /**
    * Giscus comments (GitHub Discussions). The old Disqus thread is replaced by
