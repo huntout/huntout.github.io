@@ -2,13 +2,11 @@
 
 > Blog of Huntout
 
-This site is being migrated from **Jekyll + Grunt** to **Astro**.
+This site is **Astro**. It was migrated from the original **Jekyll + Grunt**
+build in 2026-12 and is published by GitHub Actions.
 
-- The new site lives in [`astro/`](astro/) and builds to `astro/dist/`.
-- The legacy Jekyll site (`app/`, `Gruntfile.js`, `Gemfile`, `_config.yml`,
-  `bower.json`) is kept in the repo untouched. It is the source of truth for the
-  migrated content and the rollback path until the Astro site goes live.
-- Migration report, URL mapping table and pending owner decisions:
+- The site lives in [`astro/`](astro/) and builds to `astro/dist/`.
+- Migration report, URL mapping table and what changed:
   [`astro/MIGRATION.md`](astro/MIGRATION.md).
 
 ## Requirements
@@ -93,16 +91,18 @@ All of it lives in `astro/src/site.config.ts`:
 3. **GitHub Pages** — **Settings → Pages → Source** is **GitHub Actions**, so
    `.github/workflows/deploy.yml` publishes `astro/dist/`.
 
-## Legacy Jekyll toolchain (kept for reference / rollback)
+## Legacy
+
+The original Jekyll + Grunt tree (`app/`, `Gruntfile.js`, `Gemfile`, `_config.yml`,
+`bower.json`, …) was removed once the Astro site was verified live. It is still in
+the history before that commit:
 
 ```bash
-# nvm -> node 6.13
-npm i -g bower grunt-cli
-npm i && bower install
-# rvm -> ruby 1.9
-gem install bundle && bundle install
-grunt serve | grunt build | grunt && ./deploy.sh
+git log --diff-filter=D --oneline -- app   # the commit that dropped it
+git show <commit>^:Gruntfile.js            # any file, as it was
 ```
 
-* branch `main` is the source branch; the 2019 Jekyll output is kept as the tag `legacy-2019`
+The 2019 Jekyll *output* is kept as the tag `legacy-2019` — that is the rollback
+path (see [Deploying](#deploying)).
+
 * Theme based on [Rasmus](http://rsms.me); Powered by [Jekyll](https://jekyllrb.com)

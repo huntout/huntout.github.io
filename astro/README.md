@@ -1,9 +1,9 @@
 # huntout.github.io — Astro
 
 Static site for <https://huntout.github.io>: an Astro rewrite of the original
-Jekyll + Grunt build. The legacy tree (`app/`, `Gruntfile.js`, `_config.yml`,
-`bower.json`, …) is kept untouched as the rollback, and `master` still holds its
-published output.
+Jekyll + Grunt build. The legacy tree was removed once the Astro site was verified
+live; the 2019 Jekyll output is kept as the tag `legacy-2019` — that is the
+rollback path.
 
 See [MIGRATION.md](MIGRATION.md) for the old → new URL mapping and the full list
 of what changed during the migration.

@@ -169,3 +169,5 @@ f9a1b2d fix(pages): restore the official workflow permissions and correct the li
 18 个 URL，一个没变。
 
 > 补记：这篇文章发布当天，源分支就从 `yo` 改名成了 `main` —— 上面的 `branches: [yo]` 是当时的真实配置，现在触发条件是 `main`。顺带一个坑：`github-pages` 环境有自己的部署分支白名单，改名时要一起改，否则 deploy job 会在第一步之前就失败。
+
+> 再补一句：上线确认没问题之后，旧树（`app/`、`Gruntfile.js`、`_config.yml`、`bower.json`）也清掉了 —— 上面「一个没动」说的是迁移当天。回滚改从 tag `legacy-2019` 取，旧源码本身还在删除那次提交之前的 git 历史里。另外那个 URL 断言原本是读 `app/_posts` 列清单的，树一删就 ENOENT，所以最后把 18 条旧 URL 直接冻进脚本里了 —— 断言反而更硬：文件名一改就报错。

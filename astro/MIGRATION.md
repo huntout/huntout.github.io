@@ -14,7 +14,8 @@ was published, `master` was not touched, no push happened, no workflow ran.
 - New branch `feat/astro` cut from `yo`.
 - Astro project in [`astro/`](.) (own `package.json` / `pnpm-lock.yaml`), so the
   legacy Jekyll tree (`app/`, `Gruntfile.js`, `Gemfile`, `_config.yml`,
-  `bower.json`) is untouched and still rollback-able.
+  `bower.json`) was left untouched during the migration and stayed rollback-able.
+  It has since been removed — see [Cleanup](#cleanup-2026-12-23).
 - 18 posts migrated to `src/content/posts/`, each with its postfile assets in a
   sibling `<post-id>/` folder.
 - Pages: home, `/archive/`, `/tags/`, `/about/`, `/404.html`, `/atom.xml`, and the
@@ -38,8 +39,9 @@ astro/
 
 ## URL mapping (old → new)
 
-Every post keeps its exact old URL. Verified by `pnpm check:urls`, which compares
-`app/_posts/*.md` against the built `dist/` tree.
+Every post keeps its exact old URL. Verified by `pnpm check:urls`, which checks
+the 18 legacy URLs (frozen in `scripts/check-urls.mjs`) plus every file in
+`src/content/posts/` against the built `dist/` tree.
 
 | post file | new URL | old URL | match |
 | --- | --- | --- | --- |
@@ -169,28 +171,31 @@ Verified locally: `pnpm build` (23 pages + Pagefind index), `pnpm check`
 (0 errors), `pnpm check:urls` (18/18), and a real browser run of the Pagefind UI
 on `/archive/` and `/404.html` (query pre-filled from the missing path).
 
-## Go-live steps
+## Go-live steps (all done, 2026-12-23)
 
-Done in Round 2: the deployment shape is **GitHub Actions → GitHub Pages**
-(`.github/workflows/deploy.yml`, `ubuntu-latest`, triggered on push to `yo`);
-`@astrojs/sitemap` and Pagefind are installed; GA4 + Giscus are enabled with
-placeholders.
+The deployment shape is **GitHub Actions → GitHub Pages**
+(`.github/workflows/deploy.yml`, `ubuntu-latest`, triggered on push to `main`).
+Every step below was an owner-only action, and all of them are done:
 
-Still **owner-only** (nothing here touches production):
-
-1. Replace `G-XXXXXXXXXX` with the real GA4 measurement ID.
+1. Replace `G-XXXXXXXXXX` with the real GA4 measurement ID. — **done**,
+   `G-PCXXQ0239E`.
 2. Enable Discussions + install the giscus app, then fill in `giscus.repoId` /
-   `giscus.categoryId`.
-3. Repo → Settings → Pages → set **Source** to **GitHub Actions**. Pages is
-   currently `build_type: legacy` with source `yo` `/`; the live site is still
-   the 2019 `master` build (HTTP 200, `last-modified: 2019-01-15`), and pushing
-   `yo` while the legacy source is active would replace it with a broken build.
-   Switch the source **before** pushing `yo`; to roll back, set the source back
-   to `master` `/`.
-4. Merge `feat/astro` into `yo` and push (or run the workflow manually) to
-   trigger the first deploy.
-5. Verify the live URLs listed in [README.md](README.md#owner-verify-after-the-first-deploy).
-6. Keep `app/` + `master` as the rollback until the new site is verified live.
+   `giscus.categoryId`. — **done**, both ids are in `src/site.config.ts`.
+3. Repo → Settings → Pages → set **Source** to **GitHub Actions**. — **done**,
+   `build_type: workflow`. The trap this avoided: the source used to be `legacy`
+   with `yo` `/`, so a push would have made Pages run its own build of the branch
+   and replace the live site. Rollback is now **Settings → Pages → Source** →
+   **Deploy from a branch** with a branch restored from the tag `legacy-2019`
+   (`master`, the 2019 build, has since been deleted — see
+   [Cleanup](#cleanup-2026-12-23)).
+4. Merge `feat/astro` into the source branch and push (or run the workflow
+   manually) to trigger the first deploy. — **done**.
+5. Verify the live URLs listed in
+   [README.md](README.md#owner-verify-after-the-first-deploy). — **done**, the 18
+   legacy URLs and the new post all return 200.
+6. Keep `app/` + `master` as the rollback until the new site is verified live. —
+   **done**: the site was verified live, so both were dropped; the rollback is the
+   tag `legacy-2019` (see [Cleanup](#cleanup-2026-12-23)).
 
 ## Owner decisions (resolved 2026-12-23)
 
@@ -200,3 +205,24 @@ Still **owner-only** (nothing here touches production):
 - Sitemap: **yes**, `@astrojs/sitemap` (plus a `/sitemap.xml` alias).
 - Deployment: **GitHub Actions** on a GitHub-hosted runner (this repo is owned by
   the personal account `huntout`).
+
+## Cleanup (2026-12-23)
+
+The Astro site was verified live (18/18 URLs, GA4 + Giscus on), so the legacy
+Jekyll tree was removed from `main`:
+
+- **Deleted** — `app/` (121 tracked files: `_posts/`, `_postfiles/`, `_scss/`,
+  `img/`, `fonts/`, `res/`, … — the untracked `_bower_components/` went with the
+  folder), `Gruntfile.js`, `deploy.sh`,
+  `gitdist.sh`, `Gemfile`, `Gemfile.lock`, `bower.json`, `_config.yml`,
+  `_config.build.yml`, `package.json`, `package-lock.json`, `.bowerrc`,
+  `.csslintrc`, `.jshintrc`.
+- **Kept** — `.gitignore`, `.gitattributes`, `.editorconfig`, `.github/`, `astro/`.
+- `scripts/check-urls.mjs` used to build its list from `app/_posts/*.md`; the 18
+  legacy URLs are now frozen inside that script, so the check no longer depends on
+  the tree (and still fails if a post is renamed).
+- `scripts/migrate-posts.mjs` is kept as the record of the one-shot migration. Its
+  input (`app/_posts`, `app/_postfiles`) is gone, so it can no longer run.
+- The legacy source is still in the history before that commit
+  (`git log --diff-filter=D --oneline -- app`); the 2019 Jekyll *output* is the tag
+  `legacy-2019` — that is the rollback.
