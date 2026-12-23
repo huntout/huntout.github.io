@@ -1,0 +1,33 @@
+/* Pagefind search box, styled to echo the theme's old Google CSE input. */
+.site-search {
+  margin: 1em 0 2em;
+  max-width: 40em;
+
+  .pagefind-ui__search-input {
+    font-family: $font-serif;
+    font-size: 1.3em;
+    padding: 0.5em 1em;
+    height: auto;
+    color: $text-color;
+    border: 2px solid #ddd;
+    border-radius: 70px;
+    box-shadow: none;
+  }
+
+  .pagefind-ui__search-clear {
+    display: none;
+  }
+
+  .pagefind-ui__result {
+    border-top: 1px solid #eee;
+  }
+
+  .pagefind-ui__result-link {
+    color: $link-color;
+  }
+
+  .site-search__hint {
+    color: #999;
+    font-style: italic;
+  }
+}

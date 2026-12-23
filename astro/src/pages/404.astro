@@ -24,28 +24,17 @@ import { site } from '../site.config';
       a:hover {
         text-decoration: underline;
       }
-      .gsc-clear-button {
-        display: none;
+      .site-search .pagefind-ui__search-input {
+        font-family: serif;
       }
     </style>
-    <script is:inline>
-      var path = document.location.pathname;
-      window.onload = function () {
-        var gsci = document.getElementById('gsc-i-id1');
-        if (!gsci) return;
-        gsci.value = path.replace(/^[\/0-9]+|\.[^\.]+$/g, '').replace(/[_\/-]/g, ' ');
-        gsci.style.background = 'none';
-        gsci.type = 'search';
-        gsci.focus();
-      };
-    </script>
   </head>
   <body>
     <div class="content">
       <h1><a href="/">{site.name}</a></h1>
       <h2>404 Not found</h2>
       <p>Ooops. Looks like you followed a dead link. Try searching this site:</p>
-      <SearchBox />
+      <SearchBox deriveFromPath autofocus />
     </div>
   </body>
 </html>

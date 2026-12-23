@@ -43,8 +43,4 @@ export const site = {
     inputPosition: 'bottom',
     lang: 'zh-CN',
   },
-  /** Google Programmable Search Engine, kept from the old site. */
-  cse: {
-    cx: '017391129284672411347:bmqjgqnrcng',
-  },
 } as const;

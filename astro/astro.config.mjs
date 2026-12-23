@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
-import { cp, mkdir, readdir } from 'node:fs/promises';
+import sitemap from '@astrojs/sitemap';
+import { access, cp, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,6 +34,39 @@ function postfiles() {
   };
 }
 
+/**
+ * `@astrojs/sitemap` always emits `sitemap-index.xml` plus one
+ * `sitemap-<n>.xml` chunk. The old Jekyll site served a single `/sitemap.xml`,
+ * so mirror the only chunk to that name as well (a no-op once the site grows
+ * past one chunk, which is warned about instead).
+ */
+function sitemapAlias() {
+  return {
+    name: 'sitemap-alias',
+    hooks: {
+      'astro:build:done': async ({ dir, logger }) => {
+        const outDir = fileURLToPath(dir);
+        const chunk = path.join(outDir, 'sitemap-0.xml');
+        try {
+          await access(chunk);
+        } catch {
+          logger.warn('sitemap-alias: sitemap-0.xml not found, skipping /sitemap.xml');
+          return;
+        }
+        try {
+          await access(path.join(outDir, 'sitemap-1.xml'));
+          logger.warn('sitemap-alias: more than one sitemap chunk, skipping /sitemap.xml');
+          return;
+        } catch {
+          // Exactly one chunk — safe to mirror it.
+        }
+        await cp(chunk, path.join(outDir, 'sitemap.xml'));
+        logger.info('sitemap-alias: /sitemap.xml -> sitemap-0.xml');
+      },
+    },
+  };
+}
+
 export default defineConfig({
   site: 'https://huntout.github.io',
   trailingSlash: 'always',
@@ -51,5 +85,12 @@ export default defineConfig({
       },
     },
   },
-  integrations: [postfiles()],
+  integrations: [
+    postfiles(),
+    sitemap({
+      // The old Jekyll sitemap excluded these two non-page URLs.
+      filter: (page) => !page.endsWith('/404.html') && !page.endsWith('/atom.xml'),
+    }),
+    sitemapAlias(),
+  ],
 });

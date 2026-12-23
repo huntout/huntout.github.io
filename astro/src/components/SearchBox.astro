@@ -1,17 +1,90 @@
 ---
-import { site } from '../site.config';
+/**
+ * Site search, backed by Pagefind (https://pagefind.app).
+ *
+ * The index and the UI bundle are produced at build time by the `pagefind` step
+ * in `pnpm build` and land in `dist/pagefind/`. Search therefore only works
+ * against a built site (`pnpm build && pnpm preview`); in `pnpm dev` the bundle
+ * is absent and this component shows a short hint instead of failing.
+ */
+interface Props {
+  /** Pre-fill the search box with this text. */
+  query?: string;
+  /** Derive the initial query from the URL path (used by /404.html). */
+  deriveFromPath?: boolean;
+  /** Focus the search input once the UI is ready. */
+  autofocus?: boolean;
+}
 
-const { cx } = site.cse;
+const { query = '', deriveFromPath = false, autofocus = false } = Astro.props;
 ---
 
-<script is:inline define:vars={{ cx }}>
+<div class="site-search" data-pagefind-ignore>
+  <div id="search"></div>
+  <noscript>
+    <p class="site-search__hint">
+      Search needs JavaScript. Browse the <a href="/archive/">archive</a> instead.
+    </p>
+  </noscript>
+</div>
+
+<script is:inline define:vars={{ query, deriveFromPath, autofocus }}>
   (function () {
-    var gcse = document.createElement('script');
-    gcse.type = 'text/javascript';
-    gcse.async = true;
-    gcse.src = 'https://cse.google.com/cse.js?cx=' + cx;
-    var s = document.getElementsByTagName('script')[0];
-    s.parentNode.insertBefore(gcse, s);
+    var mount = document.getElementById('search');
+    if (!mount) return;
+
+    var MISSING =
+      'Search is unavailable: the Pagefind bundle was not found. ' +
+      'Run <code>pnpm build</code> and serve <code>dist/</code> (for example <code>pnpm preview</code>).';
+
+    function fallback(message) {
+      mount.innerHTML = '<p class="site-search__hint">' + message + '</p>';
+    }
+
+    function initialQuery() {
+      if (!deriveFromPath) return query;
+      return document.location.pathname
+        .replace(/^[\/0-9]+|\.[^\.]+$/g, '')
+        .replace(/[_\/-]/g, ' ')
+        .trim();
+    }
+
+    function start() {
+      if (typeof window.PagefindUI === 'undefined') {
+        fallback(MISSING);
+        return;
+      }
+      new window.PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        showImages: false,
+        translations: {
+          placeholder: 'Search this site',
+          zero_results: 'No results for [SEARCH_TERM]',
+        },
+      });
+
+      var input = mount.querySelector('.pagefind-ui__search-input');
+      if (!input) return;
+      var text = initialQuery();
+      if (text) {
+        input.value = text;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (autofocus) input.focus();
+    }
+
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = '/pagefind/pagefind-ui.css';
+    document.head.appendChild(css);
+
+    var script = document.createElement('script');
+    script.src = '/pagefind/pagefind-ui.js';
+    script.onload = start;
+    script.onerror = function () {
+      fallback(MISSING);
+    };
+    document.head.appendChild(script);
   })();
 </script>
-<div set:html="<gcse:searchbox-only></gcse:searchbox-only>"></div>

@@ -6,16 +6,19 @@
   "description": "Astro rewrite of https://huntout.github.io",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
-    "check:urls": "node scripts/check-urls.mjs"
+    "check:urls": "node scripts/check-urls.mjs",
+    "index:search": "pagefind --site dist"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@astrojs/sitemap": "^3.7.8",
     "astro": "^5.0.0",
     "font-awesome": "^4.7.0",
     "normalize.css": "^8.0.1",
+    "pagefind": "^1.6.0",
     "sass": "^1.83.0",
     "typescript": "^5.7.0"
   }

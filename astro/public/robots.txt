@@ -1,3 +1,5 @@
 # robotstxt.org/
 
 User-agent: *
+
+Sitemap: https://huntout.github.io/sitemap.xml
