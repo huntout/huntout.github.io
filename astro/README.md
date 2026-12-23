@@ -91,7 +91,7 @@ skips once the site grows past one chunk). `public/robots.txt` advertises
 ## Deployment (GitHub Actions)
 
 [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) builds and
-deploys the site on every push to **`yo`** (plus a manual `workflow_dispatch`).
+deploys the site on every push to **`main`** (plus a manual `workflow_dispatch`).
 It runs on a **GitHub-hosted `ubuntu-latest`** runner (this repo is owned by the
 personal account `huntout`, so GitHub-hosted runners are available).
 
@@ -100,27 +100,18 @@ The job: `pnpm/action-setup` (7.33.7, matching `lockfileVersion: 5.4`) →
 `pnpm build` → `pnpm check:urls` → `actions/upload-pages-artifact` (`astro/dist`)
 → `actions/deploy-pages`. It uses the default `GITHUB_TOKEN`; no secrets needed.
 
-### Owner: one-time Pages switch (do this *before* pushing `yo`)
+### Owner: Pages source (done)
 
-What is live today: `https://huntout.github.io/` returns HTTP 200 and serves the
-**2019 `master` build** (`last-modified: 2019-01-15`). Pages is configured as
-**`build_type: legacy`** with source **`yo` / `/`** — and `yo` has no
-`index.html` at its root.
+**Settings → Pages → Source** is **GitHub Actions** (`build_type: workflow`), so
+the workflow above publishes `astro/dist/`. It used to be **`build_type: legacy`**
+with source **`yo` / `/`** — a trap, because `yo` had no `index.html` at its root,
+so a push would have made Pages run its own legacy Jekyll build of the branch and
+**replace the live site with a broken one**. The switch was made before the first
+push.
 
-That combination is a trap: while Pages is on the legacy `yo` source, pushing
-`yo` makes Pages run its own legacy Jekyll build of that branch and **replace the
-live site with a broken one**. So switch the source first:
-
-1. Repo → **Settings → Pages**.
-2. Under **Build and deployment → Source**, change **Deploy from a branch** to
-   **GitHub Actions**.
-3. Confirm no custom domain / CNAME is configured (the site is served from
-   `https://huntout.github.io`).
-4. Only then merge `feat/astro` into `yo` (the workflow file must exist on `yo`)
-   and push — or run the workflow manually from the Actions tab.
-
-**Rollback:** set the Pages source back to **Deploy from a branch → `master` /
-`/`** (the legacy build that is live today).
+**Rollback:** point **Settings → Pages → Source** at **Deploy from a branch** and
+a branch restored from the tag **`legacy-2019`** (the 2019 Jekyll output that used
+to live on `master`).
 
 Nothing in this repo changes the Pages settings, pushes, or triggers a workflow;
 those are owner actions by design.

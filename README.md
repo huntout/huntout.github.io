@@ -64,39 +64,32 @@ git commit -m "feat(posts): publish <slug>"
 ## Deploying
 
 The Astro build is wired to GitHub Pages through
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): a push to **`yo`**
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): a push to **`main`**
 (or a manual `workflow_dispatch`) builds `astro/` and publishes `astro/dist/`.
 
-What is live right now: `https://huntout.github.io/` still serves the **2019
-`master` build** (HTTP 200, `last-modified: 2019-01-15`). Pages is configured as
-**`build_type: legacy`** with source **`yo` / `/`**, and `yo` has no `index.html`
-at its root.
+Pages is configured as **`build_type: workflow`** — **Settings → Pages → Source**
+is **GitHub Actions** — so what the workflow publishes is what is live. Keep it
+that way: on the legacy source, a push would make Pages run its own build of the
+branch and replace the live site.
 
-> ⚠️ **Switch Pages before you push `yo`.** While Pages is on the legacy `yo`
-> source, pushing `yo` makes Pages run its own legacy Jekyll build of that branch
-> and replace the live site with a broken one. So first set
-> **Settings → Pages → Source** to **GitHub Actions**, then push `yo` (or run the
-> workflow manually) to publish `astro/dist/`.
-
-Rollback: set the Pages source back to **Deploy from a branch → `master` / `/`**
-(the legacy build that is live today). `master` is left untouched as the rollback
-path. Details: [`astro/README.md`](astro/README.md#deployment-github-actions) and
-[`astro/MIGRATION.md`](astro/MIGRATION.md).
+Rollback: `git revert` the bad commit and push `main`, or point
+**Settings → Pages → Source** back at **Deploy from a branch** and a branch
+restored from the tag **`legacy-2019`** (the 2019 Jekyll output that used to live
+on `master`). Details: [`astro/README.md`](astro/README.md#deployment-github-actions)
+and [`astro/MIGRATION.md`](astro/MIGRATION.md).
 
 ## Manual configuration the owner still has to do
 
 1. **Comments (Giscus)** — `astro/src/site.config.ts` → `giscus`.
-   - Enable **Discussions** on the `huntout/huntout.github.io` repository.
+   - Discussions are enabled on the repository; the category is `Announcements`.
    - Install the [giscus app](https://github.com/apps/giscus) on the repository.
-   - Create a discussion category (e.g. `Announcements`) and copy the
-     `data-repo-id` / `data-category-id` from https://giscus.app into the config.
-   - Set `giscus.enabled: true`.
+   - `repoId` / `categoryId` and `enabled: true` in the config.
 2. **Analytics (GA4)** — create a GA4 property, put the `G-XXXXXXX` measurement
    ID into `astro/src/site.config.ts` → `ga4.measurementId`, set
    `ga4.enabled: true`. The old Universal Analytics tag (`UA-47439417-1`) is dead
    and has been removed.
-3. **GitHub Pages** — set **Settings → Pages → Source** to **GitHub Actions** so
-   `.github/workflows/deploy.yml` can publish `astro/dist/`.
+3. **GitHub Pages** — done: **Settings → Pages → Source** is **GitHub Actions**,
+   so `.github/workflows/deploy.yml` publishes `astro/dist/`.
 
 ## Legacy Jekyll toolchain (kept for reference / rollback)
 
@@ -109,5 +102,5 @@ gem install bundle && bundle install
 grunt serve | grunt build | grunt && ./deploy.sh
 ```
 
-* branch `yo` is the old work branch, `master` the old release branch
+* branch `main` is the source branch; the 2019 Jekyll output is kept as the tag `legacy-2019`
 * Theme based on [Rasmus](http://rsms.me); Powered by [Jekyll](https://jekyllrb.com)

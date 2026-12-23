@@ -1,10 +1,10 @@
 name: Deploy to GitHub Pages
 
-# The site is published from the `yo` branch. `master` still holds the legacy
-# Jekyll output and is left untouched as the rollback.
+# The site is published from the `main` branch. The 2019 Jekyll output that used
+# to live on `master` is kept as the tag `legacy-2019`, for rollback.
 on:
   push:
-    branches: [yo]
+    branches: [main]
   # Lets the owner run the first deploy without pushing an empty commit.
   workflow_dispatch:
 
