@@ -1,7 +1,8 @@
 # Jekyll + Grunt → Astro migration report
 
-Owner decision (2026-12-23). Two rounds, both **local only** — nothing
-was published, `master` was not touched, no push happened, no workflow ran.
+Owner decision (2026-12-23). Two rounds, both **local only** — during them nothing
+was published, `master` was not touched, no push happened, no workflow ran. The push
+came afterwards; see [Go-live steps](#go-live-steps-all-done-2026-12-23).
 
 - **Round 1** — migrate Jekyll + Grunt to Astro and reproduce every URL.
 - **Round 2** — make the site go-live ready: enable GA4 + Giscus, replace Google
@@ -110,11 +111,11 @@ Finished in 0.019 seconds
 
 | dependency | old | decision |
 | --- | --- | --- |
-| Google Analytics | `UA-47439417-1` (Universal Analytics) | **Replaced by GA4** (Round 2). `site.config.ts` has `ga4.enabled: true` and the placeholder ID `G-XXXXXXXXXX`; the owner must swap in the real measurement ID. |
+| Google Analytics | `UA-47439417-1` (Universal Analytics) | **Replaced by GA4** (Round 2). `site.config.ts` has `ga4.enabled: true` and the real measurement ID `G-PCXXQ0239E`. |
 | Tencent Analytics | `tajs.qq.com/stats?sId=66159975` | **Removed.** Service effectively dead; script no longer emitted. |
 | Feedburner RSS | `feeds.feedburner.com/huntout` | **Removed.** Feedburner is shut down. Replaced by a self-hosted Atom feed at `/atom.xml` (URL preserved). |
 | Google CSE | `cse.google.com/cse.js?cx=017391129284672411347:bmqjgqnrcng` | **Removed** (Round 2). Replaced by **Pagefind**, a build-time static index with no third-party dependency. `/archive/` and `/404.html` keep their search entry points. |
-| Disqus | `huntout.disqus.com/embed.js` | **Replaced by Giscus** (Round 2: `giscus.enabled: true`). `repoId`/`categoryId` are empty placeholders and the component renders nothing until the owner fills them in (see README). Old comments are not migrated. |
+| Disqus | `huntout.disqus.com/embed.js` | **Replaced by Giscus** (Round 2: `giscus.enabled: true`). `repoId`/`categoryId` are filled in for the `Announcements` category. Old comments are not migrated. |
 | Bower / `_bower_components` | normalize-css, jquery, modernizr, font-awesome | **Removed.** normalize.css + font-awesome come from npm; jQuery and modernizr were shipped by bower but never referenced by the site. |
 | Compass | grunt-contrib-compass | **Removed.** The theme SCSS was already Compass-free (its own mixins). |
 | Pygments | `pygments.rb` | **Removed.** Shiki (`solarized-dark`), matching the old theme. |
@@ -160,8 +161,8 @@ Finished in 0.019 seconds
 
 | change | where |
 | --- | --- |
-| GA4 enabled, placeholder ID `G-XXXXXXXXXX` | `src/site.config.ts`, `src/components/Analytics.astro` |
-| Giscus enabled, empty `repoId`/`categoryId` → component renders nothing | `src/site.config.ts`, `src/components/Comments.astro` |
+| GA4 enabled, real ID `G-PCXXQ0239E` | `src/site.config.ts`, `src/components/Analytics.astro` |
+| Giscus enabled, `repoId`/`categoryId` filled in for `Announcements` | `src/site.config.ts`, `src/components/Comments.astro` |
 | Google CSE removed, Pagefind search added | `src/components/SearchBox.astro`, `src/styles/_search.scss` (replaces `_google-cse.scss`), `package.json` build script |
 | `@astrojs/sitemap` + `/sitemap.xml` alias + `robots.txt` sitemap line | `astro.config.mjs`, `public/robots.txt` |
 | Pages deploy workflow | `.github/workflows/deploy.yml` (new) |
@@ -199,8 +200,8 @@ Every step below was an owner-only action, and all of them are done:
 
 ## Owner decisions (resolved 2026-12-23)
 
-- GA4: **keep**, enabled with a placeholder ID — owner supplies the real ID.
-- Comments: **Giscus**, enabled with empty IDs — owner supplies `repoId`/`categoryId`.
+- GA4: **keep**, enabled with the real ID `G-PCXXQ0239E`.
+- Comments: **Giscus**, enabled with `repoId`/`categoryId` filled in (`Announcements`).
 - Search: **Pagefind** replaces Google CSE.
 - Sitemap: **yes**, `@astrojs/sitemap` (plus a `/sitemap.xml` alias).
 - Deployment: **GitHub Actions** on a GitHub-hosted runner (this repo is owned by

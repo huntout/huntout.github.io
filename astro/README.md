@@ -17,7 +17,7 @@ of what changed during the migration.
 | `pnpm build` | `astro build` **and then** `pagefind --site dist` |
 | `pnpm preview` | serve the built `dist/` — this is where search works |
 | `pnpm check` | `astro check` (types + template diagnostics) |
-| `pnpm check:urls` | asserts all 18 legacy post URLs still exist in `dist/` |
+| `pnpm check:urls` | asserts the 18 frozen legacy URLs **and** every post in `src/content/posts/` exist in `dist/` |
 
 Build output is `astro/dist/` (git-ignored). `pnpm build` must be run before
 `pnpm preview` / `pnpm check:urls`.
@@ -28,35 +28,24 @@ Everything an owner tweaks by hand lives in [`src/site.config.ts`](src/site.conf
 
 ### Google Analytics 4
 
-`ga4.enabled` is `true`; `ga4.measurementId` is still the placeholder
-**`G-XXXXXXXXXX`**. `Analytics.astro` emits the `gtag.js` snippet only when the
-ID looks real (non-empty, `G-`-prefixed, and not the placeholder), so the
-placeholder ships a build that loads **no** `gtag.js` and sets no cookies —
-exactly like the unconfigured Giscus component.
-
-> ⚠️ **Owner action:** replace `G-XXXXXXXXXX` with the real GA4 measurement ID.
-> Until then the site sends no analytics hits at all.
+`ga4.enabled` is `true` and `ga4.measurementId` is the real ID
+**`G-PCXXQ0239E`** (the `huntout.github.io - GA4` web stream). `Analytics.astro`
+emits the `gtag.js` snippet only when the ID looks real (non-empty, `G-`-prefixed,
+and not the placeholder), so an unconfigured build would load **no** `gtag.js` and
+set no cookies. The old Universal Analytics tag (`UA-47439417-1`) is dead and has
+been removed.
 
 ### Giscus comments
 
-`giscus.enabled` is `true`; `repoId` and `categoryId` are empty. `Comments.astro`
-renders the giscus `<script>` only when **both** IDs are non-empty, so an
-unconfigured build is safe: nothing is rendered, nothing errors, the build stays
-green. In `pnpm dev` a short hint is shown instead (never in the built site).
+`giscus.enabled` is `true`, and `repoId` / `categoryId` are filled in for the
+`Announcements` category (only maintainers can start discussions there, so the
+giscus app creates them). `Comments.astro` renders the giscus `<script>` only when
+**both** IDs are non-empty, so an unconfigured build stays safe: nothing is
+rendered, nothing errors, the build stays green. In `pnpm dev` a short hint is
+shown instead (never in the built site).
 
-> ⚠️ **Owner action — obtain the two IDs:**
->
-> 1. Enable **Discussions** on `huntout/huntout.github.io` (Settings → General →
->    Features → Discussions).
-> 2. Install the **giscus app** for the repo: <https://github.com/apps/giscus>.
-> 3. Open <https://giscus.app>, enter `huntout/huntout.github.io`, pick the
->    `Announcements` category (or create one), and copy the generated
->    `data-repo-id` and `data-category-id`.
-> 4. Paste them into `giscus.repoId` / `giscus.categoryId` in
->    `src/site.config.ts` and rebuild.
->
-> Comments are keyed by `mapping: 'pathname'`, so they follow the existing post
-> URLs. Old Disqus threads are **not** migrated.
+Comments are keyed by `mapping: 'pathname'`, so they follow the existing post
+URLs. Old Disqus threads are **not** migrated.
 
 ### Search (Pagefind)
 
@@ -122,7 +111,7 @@ to live on `master`).
 Nothing in this repo changes the Pages settings, pushes, or triggers a workflow;
 those are owner actions by design.
 
-### Owner: verify after the first deploy
+### Owner: verify after the first deploy (done)
 
 - `https://huntout.github.io/` — home page renders with the Astro theme.
 - `https://huntout.github.io/2014/01/26/jekyll-github/` — spot-check a post.
@@ -130,7 +119,8 @@ those are owner actions by design.
 - `https://huntout.github.io/404.html` — search box works.
 - `https://huntout.github.io/sitemap.xml` and `/robots.txt`.
 - `https://huntout.github.io/atom.xml` — feed is valid XML.
-- The Actions run log shows `OK: all 18 post URLs present in dist/`.
+- The Actions run log ends with `OK: all N post URLs present in dist/` (N = the 18
+  frozen legacy URLs plus every post in `src/content/posts/`).
 
 ## Notes
 

@@ -64,6 +64,7 @@ if (missing.length > 0) {
 }
 
 console.log(
-  `OK: all ${targets.length} post URLs present in dist/ (${LEGACY_URLS.length} legacy + ${postUrls.length} content posts)`
+  `OK: all ${targets.length} post URLs present in dist/ ` +
+    `(${LEGACY_URLS.length} frozen legacy URLs and ${postUrls.length} content posts, ${targets.length} unique)`
 );
 for (const url of targets) console.log(`  ${url}`);

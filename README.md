@@ -105,4 +105,4 @@ git show <commit>^:Gruntfile.js            # any file, as it was
 The 2019 Jekyll *output* is kept as the tag `legacy-2019` — that is the rollback
 path (see [Deploying](#deploying)).
 
-* Theme based on [Rasmus](http://rsms.me); Powered by [Jekyll](https://jekyllrb.com)
+* Theme based on [Rasmus](http://rsms.me); Powered by [Astro](https://astro.build)

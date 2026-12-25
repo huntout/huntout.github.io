@@ -1,4 +1,4 @@
-# .gitignore for Yeoman-Jekyll projects
+# .gitignore for huntout.github.io (the Astro site lives in astro/)
 
 # Ignore hidden folders #
 # This takes care of .tmp, .sass-cache, and many others #
@@ -32,8 +32,7 @@ Thumbs.db
 *.tar
 *.zip
 
-# Ignore for Yeoman-Jekyll projects #
-app/_bower_components
+# Ignore build output and dependencies #
 dist
 node_modules
 .tmp

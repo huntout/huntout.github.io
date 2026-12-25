@@ -55,7 +55,7 @@ jobs:
       - name: Build site and Pagefind index
         run: pnpm build
 
-      - name: Verify the 18 post URLs
+      - name: Verify every post URL
         run: pnpm check:urls
 
       - name: Configure Pages
