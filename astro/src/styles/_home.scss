@@ -60,7 +60,19 @@
         left: 0;
         padding: .5em 1em;
         color: white;
-        @include text-shadow(0 0 .5em black(.2));
+        @include text-shadow(
+          -2px -2px 1px black(.4),
+          0 -2px 1px black(.4),
+          2px -2px 1px black(.4),
+          -2px 0 1px black(.4),
+          2px 0 1px black(.4),
+          -2px 2px 1px black(.4),
+          0 2px 1px black(.4),
+          2px 2px 1px black(.4),
+          0 2px 3px black(.9),
+          0 0 8px black(.85),
+          0 0 20px black(.7)
+        );
       }
     }
     &:hover {
