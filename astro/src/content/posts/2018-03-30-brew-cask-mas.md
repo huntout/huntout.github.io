@@ -4,8 +4,6 @@ date: 2018-03-30
 tags: ["macOS"]
 draft: false
 comments: true
-photo_url: "homebrew.png"
-photo_title: "brew, brew cask, mas"
 ---
 
 在 macOS 上用命令行管理安装软件包以及 apps。 
