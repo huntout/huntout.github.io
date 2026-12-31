@@ -1,10 +1,44 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { access, cp, mkdir, readdir } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { access, cp, mkdir, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const POSTS_DIR = fileURLToPath(new URL('./src/content/posts', import.meta.url));
+
+const MIME_TYPES = {
+  '.gif': 'image/gif',
+  '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg',
+  '.pdf': 'application/pdf',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+};
+
+async function resolvePostFile(pathname) {
+  const match = pathname.match(/^\/(\d{4})\/(\d{2})\/(\d{2})\/([^/]+)\/(.+)$/);
+  if (!match) return null;
+
+  const [, year, month, day, slug, assetPath] = match;
+  const entries = await readdir(POSTS_DIR, { withFileTypes: true });
+  const postId = entries.find(
+    (entry) => entry.isDirectory() && entry.name.startsWith(`${year}-${month}-${day}-${slug}`),
+  );
+  if (!postId) return null;
+
+  const postDir = path.resolve(POSTS_DIR, postId.name);
+  const filePath = path.resolve(postDir, assetPath);
+  if (!filePath.startsWith(`${postDir}${path.sep}`)) return null;
+
+  try {
+    const stats = await stat(filePath);
+    return stats.isFile() ? filePath : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Postfile assets live next to each post as `<post-id>/`, mirroring the old
@@ -16,6 +50,29 @@ function postfiles() {
   return {
     name: 'postfiles',
     hooks: {
+      'astro:server:setup': ({ server }) => {
+        server.middlewares.use(async (req, res, next) => {
+          if (!req.url) return next();
+
+          let pathname;
+          try {
+            pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+          } catch {
+            return next();
+          }
+
+          const filePath = await resolvePostFile(pathname);
+          if (!filePath) return next();
+
+          const fileStream = createReadStream(filePath);
+          fileStream.on('error', () => {
+            res.statusCode = 500;
+            res.end();
+          });
+          res.setHeader('Content-Type', MIME_TYPES[path.extname(filePath).toLowerCase()] ?? 'application/octet-stream');
+          fileStream.pipe(res);
+        });
+      },
       'astro:build:done': async ({ dir, logger }) => {
         const outDir = fileURLToPath(dir);
         const entries = await readdir(POSTS_DIR, { withFileTypes: true });
