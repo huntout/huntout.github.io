@@ -3,14 +3,10 @@ title: "装 Tailscale 后谷歌打不开：一次 DNS 被抢走的排查"
 date: 2026-12-30
 tags: ["tailscale", "clash", "dns", "macos", "troubleshooting"]
 description: "同一台 Mac 上跑着 Clash 和 Tailscale，为什么只有谷歌解析被污染——用 dig 对比两个 resolver，定位到 Tailscale 的 DNS 接管。"
-draft: true
+draft: false
 photo_url: "dns-cover.png"
 photo_title: "Tailscale 抢走了 DNS"
 ---
-
-> **素材来源**：本机 2026-12-27 的一次排查（Clash Verge Rev TUN + Tailscale MagicDNS）。
-> **可公开性**：可公开（已去掉 tailnet 名与内网 DNS / 域名）。
-> **发布前**：删掉这个引用块，把 `draft` 改成 `false`，`git mv` 到 `src/content/posts/`。
 
 某天开始，`https://www.google.com` 在浏览器里一直转圈，最后超时。别的站都正常，`github.com`、`example.com`、`cloudflare.com` 都秒开，只有谷歌打不开。
 
